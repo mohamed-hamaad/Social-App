@@ -1,0 +1,128 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+
+<div class="bg-gray-900 min-h-screen pb-8">
+
+    <!-- Cover -->
+    <div class="h-28 relative overflow-hidden" style="background:linear-gradient(135deg,#431407 0%,#7c2d12 40%,#ea580c 100%);">
+        <div class="absolute inset-0 opacity-10" style="background-image:repeating-linear-gradient(45deg,#fff 0,#fff 1px,transparent 0,transparent 50%);background-size:12px 12px;"></div>
+    </div>
+
+    <!-- Avatar -->
+    <div class="flex items-end justify-between px-6 -mt-10 mb-4">
+        <div class="relative">
+            {% if profile.profile_picture %}
+                <img src="{{ profile.profile_picture.url }}" alt="Profile Picture"
+                class="w-20 h-20 rounded-full border-4 border-gray-900 object-cover">
+            {% else %}
+                <div class="w-20 h-20 rounded-full border-4 border-gray-900 bg-gray-800 flex items-center justify-center">
+                </div>
+            {% endif %}
+            <div class="absolute bottom-0.5 right-0.5 w-5 h-5 bg-orange-600 rounded-full border border-gray-900 "></div>
+        </div>
+
+        {% if profile.user == request.user %}
+        <button onclick="document.getElementById('edit-modal').style.display='flex'"
+            class="flex items-center gap-1.5 px-4 py-1.5 rounded-full border border-orange-800 text-orange-400 hover:bg-orange-950 text-sm font-medium transition-colors cursor-pointer bg-transparent">
+            Edit profile
+        </button>
+        {% endif %}
+    </div>
+
+    <!-- Profile Info -->
+    <div class="px-6">
+        <h2 class="text-xl font-bold text-white tracking-tight">{{ profile.user.username }}</h2>
+            <p class="flex items-center gap-1 text-sm text-gray-500 mt-0.5">
+                {{ profile.user.email }}
+            </p>
+        {% if profile.bio %}
+            <p class="text-sm text-gray-400 mt-2.5 leading-relaxed max-w-md">{{ profile.bio }}</p>
+        {% else %}
+            <p class="text-sm text-gray-600 italic mt-2.5">No bio yet.</p>
+        {% endif %}
+
+        <!-- Stats -->
+        <div class="flex mt-4 border border-gray-800 rounded-xl overflow-hidden">
+            <div class="flex-1 py-3 text-center bg-gray-800 border-r border-gray-700">
+                <div class="text-lg font-bold text-white">{{ posts.count }}</div>
+                <div class="text-[11px] text-gray-500 uppercase tracking-wider mt-0.5">Posts</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- line -->
+    <div class="border-t border-gray-800 mx-6 mt-6"></div>
+
+    <!-- Posts Header -->
+    <div class="flex items-center justify-between px-6 pt-5 pb-3">
+        <div class="flex items-center gap-2 text-lg font-semibold text-white">My posts</div>
+        <span class="text-xs text-gray-500 bg-gray-800 px-3 py-1 rounded-full">{{ posts.count }} posts</span>
+    </div>
+
+    <!-- Posts List -->
+    <div class="px-6 flex flex-col gap-3">
+        {% for post in posts %}
+        <div class="bg-gray-800 border border-gray-700 rounded-xl p-4 hover:border-orange-900 transition-colors">
+            <h4 class="text-lg font-semibold text-white leading-snug">{{ post.title }}</h4>
+            <p class="text-sm text-gray-400 mt-1.5 leading-relaxed line-clamp-2">{{ post.content }}</p>
+            <div class="flex flex-col items-start justify-between mt-3">
+                {% if post.user == request.user %}
+                    <div class="flex gap-1.5">
+                        <button onclick="document.getElementById('edit-form-{{ post.id }}').classList.toggle('hidden')"
+                            class="flex items-center gap-1 text-xs text-blue-400 bg-blue-950 border border-blue-900 px-3 py-1 rounded-md hover:bg-blue-900 transition-colors cursor-pointer">Edit
+                        </button>
+                        <a href=" {% url 'delete_post' post.id %}" class="flex items-center gap-1 text-xs text-red-400 bg-red-950 border border-red-900 px-3 py-1 rounded-md hover:bg-red-900 transition-colors">Delete</a>
+                    </div>
+                    <div id="edit-form-{{ post.id }}" class="hidden mt-3">
+                        <form method="post" action="{% url 'edit_post' post.id %}" class="flex items-center gap-3">
+                            {% csrf_token %}
+                            <div class="mb-4 w-full">
+                                <label class="block text-sm text-gray-400 mb-1.5">Edit Post</label>
+                                {{ post.edit_form.title }}
+                                {{ post.edit_form.content }}
+                            </div>
+                            <button type="submit" 
+                                    class="w-3/12 h-4/12 bg-orange-600 hover:bg-orange-500 text-white font-semibold text-sm py-2.5 px-4 rounded-xl border-none cursor-pointer transition-colors">
+                                    Save
+                            </button>
+                        </form>
+                    </div>
+                    {% endif %}
+            </div>
+        </div>
+        {% empty %}
+        <div class="text-center py-10 text-gray-600">
+            <p class="text-sm">No posts yet.</p>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Edit Modal -->
+    {% if profile.user == request.user %}
+    <div id="edit-modal" class="fixed inset-0 bg-black/70 z-50 items-center justify-center" style="display:none;">
+        <div class="bg-gray-800 border border-gray-700 rounded-2xl p-6 w-11/12 max-w-md">
+            <div class="flex justify-between items-center mb-5">    
+                <span class="font-semibold text-white text-lg">Edit profile</span>
+                <button onclick="document.getElementById('edit-modal').style.display='none' " class="text-gray-400 hover:text-gray-200 transition-colors cursor-pointer ">
+                Exit
+                </button>
+            </div>
+            <form method="post" >
+                {% csrf_token %}
+                <div class="mb-4">
+                    <label class="block text-sm text-gray-400 mb-1.5">Bio</label>
+                    {{ form.bio }}
+                </div>
+                <div class="mb-5">
+                    <label class="block text-sm text-gray-400 mb-1.5">Profile picture</label>
+                    {{ form.profile_picture }}
+                </div>
+                <button type="submit" class="w-full bg-orange-600 hover:bg-orange-500 text-white font-semibold text-sm py-2.5 rounded-xl border-none cursor-pointer transition-colors">Save changes
+                </button>
+            </form>
+        </div>
+    </div>
+    {% endif %}
+</div>
+    {% endblock %}

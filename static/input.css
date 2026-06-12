@@ -1,0 +1,7 @@
+@import "tailwindcss";
+
+@layer components {
+  .nav-item{
+    @apply text-gray-400 hover:text-gray-500 font-semibold transition duration-300 ease-in-out relative top-1; 
+  }
+}

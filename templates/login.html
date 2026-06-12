@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+
+<div class="flex justify-center items-center min-h-screen bg-gray-900">
+    <div class="bg-gray-800 p-8 rounded-xl w-full max-w-md">
+
+        <h2 class="text-2xl font-bold text-white mb-1 text-center">Welcome back</h2>
+        <p class="text-sm text-gray-500 text-center mb-6">Login to your account</p>
+
+        <form action="{% url 'login' %}" method="post">
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div class="mb-4 bg-red-950 border border-red-900 rounded-lg px-4 py-2">
+                    {% for error in form.non_field_errors %}
+                        <p class="text-red-400 text-sm">{{ error }}</p>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <div class="mb-4">
+                <label class="text-gray-400 text-sm block mb-1">{{ form.username.label }}</label>
+                {{ form.username }}
+                {% for error in form.username.errors %}
+                    <p class="text-red-400 text-sm mt-1">{{ error }}</p>
+                {% endfor %}
+            </div>
+
+            <div class="mb-6">
+                <label class="text-gray-400 text-sm block mb-1">{{ form.password.label }}</label>
+                <div class="relative">
+                    {{ form.password }}
+                    <img src="{% static 'icons/icons8-eye-50.png' %}"
+                        onclick="togglePassword('id_password')"
+                        class="w-5 h-5 absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer opacity-50 hover:opacity-100 transition-opacity">
+                </div>
+                {% for error in form.password.errors %}
+                    <p class="text-red-400 text-sm mt-1">{{ error }}</p>
+                {% endfor %}
+            </div>
+
+            <button type="submit"
+                class="w-full bg-orange-600 hover:bg-orange-500 text-white font-semibold py-2.5 rounded-lg transition">
+                Login
+            </button>
+
+            <p class="text-center text-sm text-gray-500 mt-4">
+                Don't have an account?
+                <a href="{% url 'register' %}" class="text-orange-400 hover:text-orange-300 transition-colors">Register</a>
+            </p>
+        </form>
+    </div>
+</div>
+
+{% endblock %}
